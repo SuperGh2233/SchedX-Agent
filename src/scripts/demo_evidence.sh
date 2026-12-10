@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
 result_root="${1:-results/video-recording}"
 latest="$result_root/latest.json"
 [[ -f $latest ]] || { echo "未找到 $latest"; exit 1; }

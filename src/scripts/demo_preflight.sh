@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
 if [[ -f .venv/bin/activate ]]; then
     # shellcheck disable=SC1091
     source .venv/bin/activate
@@ -35,16 +35,16 @@ print("大模型         :", "{}，{}".format("已配置" if d["llm_configured"]
 if not d["cgroup_v2"] or not s["available"] or not d["llm_configured"]:
     raise SystemExit(1)
 if s["state"] != "disabled":
-    print("FAIL: sched_ext 已启用，请先执行 scripts/demo_cleanup.sh")
+    print("FAIL: sched_ext 已启用，请先执行 src/scripts/demo_cleanup.sh")
     raise SystemExit(1)
 '
 
 if pgrep -f 'stress-ng|stress-ng-cpu' >/dev/null; then
-    echo "FAIL: 检测到残留 stress-ng，请执行 scripts/demo_cleanup.sh"
+    echo "FAIL: 检测到残留 stress-ng，请执行 src/scripts/demo_cleanup.sh"
     exit 1
 fi
 if [[ -d /sys/fs/cgroup/schedx ]]; then
-    echo "FAIL: 检测到残留 /sys/fs/cgroup/schedx，请执行 scripts/demo_cleanup.sh"
+    echo "FAIL: 检测到残留 /sys/fs/cgroup/schedx，请执行 src/scripts/demo_cleanup.sh"
     exit 1
 fi
 

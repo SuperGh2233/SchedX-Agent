@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
 auto=false
 formal=false
 for arg in "$@"; do
@@ -9,7 +9,7 @@ for arg in "$@"; do
         --auto) auto=true ;;
         --formal) formal=true ;;
         -h|--help)
-            echo "用法: sudo bash scripts/demo_recording_story.sh [--auto] [--formal]"
+            echo "用法: sudo bash src/scripts/demo_recording_story.sh [--auto] [--formal]"
             exit 0
             ;;
         *) echo "未知参数: $arg"; exit 2 ;;
@@ -39,13 +39,13 @@ banner() {
 }
 
 cleanup() {
-    bash scripts/demo_cleanup.sh >/dev/null 2>&1 || true
+    bash src/scripts/demo_cleanup.sh >/dev/null 2>&1 || true
 }
 trap cleanup EXIT
 
 banner "第 1 幕：检查真实运行环境"
-bash scripts/demo_cleanup.sh >/dev/null
-bash scripts/demo_preflight.sh
+bash src/scripts/demo_cleanup.sh >/dev/null
+bash src/scripts/demo_preflight.sh
 pause_scene
 
 banner "第 2 幕：识别在线服务和后台干扰"
@@ -106,7 +106,7 @@ print(
 '
 kill "$stress_pid" 2>/dev/null || true
 wait "$stress_pid" 2>/dev/null || true
-bash scripts/demo_cleanup.sh >/dev/null
+bash src/scripts/demo_cleanup.sh >/dev/null
 pause_scene
 
 banner "第 4 幕：自动执行、对比效果并检查安全性"
@@ -131,15 +131,15 @@ else
     )
 fi
 
-python3 scripts/run_competition_demo.py "${args[@]}"
+python3 src/scripts/run_competition_demo.py "${args[@]}"
 pause_scene
 
 banner "第 5 幕：查看性能结果和自动恢复证据"
-bash scripts/demo_evidence.sh "$output"
+bash src/scripts/demo_evidence.sh "$output"
 pause_scene
 
 banner "第 6 幕：清理现场并恢复系统默认状态"
-bash scripts/demo_cleanup.sh
+bash src/scripts/demo_cleanup.sh
 trap - EXIT
 echo
 echo "演示完成：发现问题 → 选择方案 → 执行优化 → 检查效果 → 接受或恢复 → 生成报告"

@@ -23,8 +23,9 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m pip install -e . pytest
+      - run: schedx --help
       - run: python -m pytest -q
-      - run: python -m compileall -q schedx scripts
+      - run: python -m compileall -q src/schedx src/scripts
 
   kernel-validation:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.real_kernel }}
@@ -36,10 +37,10 @@ jobs:
           SCHEDX_KERNEL_SCX_DIR: ${{ vars.SCHEDX_KERNEL_SCX_DIR }}
         run: |
           test -n "$SCHEDX_KERNEL_SCX_DIR"
-          make -C scx KERNEL_SCX_DIR="$SCHEDX_KERNEL_SCX_DIR"
-          make -C ebpf
+          make -C src/scx KERNEL_SCX_DIR="$SCHEDX_KERNEL_SCX_DIR"
+          make -C src/ebpf
       - name: Verify real kernel behavior
-        run: sudo env "PATH=$PWD/scx/output:$PATH" python3 scripts/verify_optimization.py --duration 60
+        run: sudo env "PATH=$PWD/src/scx/output:$PATH" python3 src/scripts/verify_optimization.py --duration 60
       - uses: actions/upload-artifact@v4
         if: always()
         with:

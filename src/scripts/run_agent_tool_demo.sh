@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
 
 echo "== Test tool call: automatic profile, native sched_ext, memory metrics =="
 python3 -m schedx tool-run --agent-id demo --intent test -- \

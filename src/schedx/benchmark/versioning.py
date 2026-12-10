@@ -29,7 +29,19 @@ def digest_files(files: dict[str, bytes]) -> str:
     return digest.hexdigest()
 
 
+def source_root(root: Path) -> Path:
+    """Resolve current src layout and historical flat checkouts without mixing them."""
+    nested = root / "src"
+    flat = any((root / directory).is_dir() for directory in DIRECTORIES)
+    if any((nested / directory).is_dir() for directory in DIRECTORIES):
+        if flat:
+            raise ValueError("ambiguous production sources in both root and src")
+        return nested
+    return root
+
+
 def core_files(root: Path) -> dict[str, bytes]:
+    root = source_root(root)
     return {
         str(path.relative_to(root)): path.read_bytes()
         for directory in DIRECTORIES
@@ -48,15 +60,31 @@ def version_identity(repository: Path, source: Path, revision: str, binary: Path
         ["git", "-C", str(repository), "rev-parse", "--verify", "--end-of-options", revision + "^{commit}"],
         capture_output=True, check=True, text=True, timeout=10,
     ).stdout.strip()
+    root_dirs = subprocess.check_output(
+        ["git", "-C", str(repository), "ls-tree", "-d", "--name-only", resolved],
+        text=True, timeout=10,
+    ).splitlines()
+    nested_dirs = subprocess.check_output(
+        ["git", "-C", str(repository), "ls-tree", "-d", "--name-only", resolved + ":src"],
+        text=True, timeout=10,
+    ).splitlines() if "src" in root_dirs else []
+    flat = any(directory in root_dirs for directory in DIRECTORIES)
+    nested = any(directory in nested_dirs for directory in DIRECTORIES)
+    if flat and nested:
+        raise ValueError("ambiguous Git production sources in both root and src")
+    if not flat and not nested:
+        raise ValueError("the requested Git object has no production sources")
+    prefix = "src/" if nested else ""
     archive = subprocess.run(
-        ["git", "-C", str(repository), "archive", resolved, *DIRECTORIES],
+        ["git", "-C", str(repository), "archive", resolved, *[prefix + directory for directory in DIRECTORIES]],
         capture_output=True, check=True, timeout=30,
     ).stdout
     expected = {}
     with tarfile.open(fileobj=io.BytesIO(archive), mode="r:") as bundle:
         for entry in bundle.getmembers():
-            if entry.isfile() and included(Path(entry.name)):
-                expected[entry.name] = bundle.extractfile(entry).read()
+            name = entry.name.removeprefix(prefix) if prefix else entry.name
+            if entry.isfile() and included(Path(name)):
+                expected[name] = bundle.extractfile(entry).read()
     if not expected:
         raise ValueError("the requested Git object has no production sources")
     actual = core_files(source)
@@ -67,7 +95,8 @@ def version_identity(repository: Path, source: Path, revision: str, binary: Path
     record = {
         "commit": resolved, "source_path": str(source.resolve()),
         "source_sha256": digest_files(actual), "source_verified_against_git": True,
-        "source_file_count": len(actual), "binary_path": str(binary.resolve()),
+        "source_file_count": len(actual), "source_layout": "src" if nested else "flat",
+        "binary_path": str(binary.resolve()),
         "binary_sha256": hashlib.sha256(binary.read_bytes()).hexdigest(),
         "build_manifest_matches": False,
     }

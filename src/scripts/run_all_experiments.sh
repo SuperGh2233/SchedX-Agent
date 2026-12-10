@@ -5,7 +5,7 @@
 # then generates a combined report.
 #
 # Usage:
-#   sudo bash scripts/run_all_experiments.sh
+#   sudo bash src/scripts/run_all_experiments.sh
 
 set -euo pipefail
 
@@ -33,7 +33,7 @@ echo "  All experiments complete!"
 echo "================================================"
 echo ""
 echo "Generating report..."
-cd "$(dirname "$SCRIPT_DIR")"
+cd "$(dirname "$(dirname "$SCRIPT_DIR")")"
 python3 -m schedx report --results results --output reports/report.md
 echo ""
 echo "Report: reports/report.md"

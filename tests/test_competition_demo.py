@@ -5,6 +5,7 @@ from pathlib import Path
 def load_demo_module():
     path = (
         Path(__file__).resolve().parents[1]
+        / "src"
         / "scripts"
         / "run_competition_demo.py"
     )

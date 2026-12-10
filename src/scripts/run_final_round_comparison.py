@@ -358,7 +358,7 @@ def measure(case, version, binary, workloads, output, duration, warmup, repeat, 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--repository", type=Path, default=Path(__file__).resolve().parents[1])
+    parser.add_argument("--repository", type=Path, default=Path(__file__).resolve().parents[2])
     for version in ("baseline", "candidate"):
         parser.add_argument(f"--{version}-source", type=Path, required=True)
         parser.add_argument(f"--{version}-ref", required=True)

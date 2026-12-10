@@ -241,7 +241,7 @@ def assess(evidence: dict[int, dict], rounds_per_stage: int) -> dict:
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--repository", type=Path, default=Path(__file__).resolve().parents[1])
+    parser.add_argument("--repository", type=Path, default=Path(__file__).resolve().parents[2])
     parser.add_argument("--candidate-ref", required=True)
     parser.add_argument("--binary", type=Path, required=True)
     parser.add_argument("--build-manifest", type=Path, required=True)

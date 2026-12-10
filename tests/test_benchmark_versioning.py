@@ -67,7 +67,7 @@ def test_build_outputs_do_not_change_source_identity(revision):
 
 
 def test_legacy_runner_refuses_preliminary_redis_interface(tmp_path):
-    spec = importlib.util.spec_from_file_location("optimization_comparison", Path(__file__).resolve().parents[1] / "scripts/run_optimization_benchmarks.py")
+    spec = importlib.util.spec_from_file_location("optimization_comparison", Path(__file__).resolve().parents[1] / "src/scripts/run_optimization_benchmarks.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     path = tmp_path / "schedx/benchmark"
@@ -75,3 +75,51 @@ def test_legacy_runner_refuses_preliminary_redis_interface(tmp_path):
     (path / "runner.py").write_text("class BenchmarkRunner:\n    SUPPORTED = {'nginx-ablation', 'batch-throughput', 'redis-latency'}\n")
     with pytest.raises(ValueError, match="common external measurement adapter"):
         module.require_structured_interface(tmp_path)
+
+
+def move_sources(root):
+    (root / "src").mkdir()
+    for name in ("schedx", "scx", "ebpf"):
+        (root / name).rename(root / "src" / name)
+
+
+def test_src_relocation_preserves_historical_source_digest(revision):
+    root, _ = revision
+    before = source_digest(root)
+    move_sources(root)
+    assert source_digest(root) == before
+    assert source_digest(root / "src") == before
+
+
+def test_git_identity_verifies_nested_sources_and_rejects_changes(revision):
+    root, binary = revision
+    move_sources(root)
+    subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
+    subprocess.run(["git", "-C", str(root), "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+                    "commit", "--quiet", "-m", "src layout"], check=True)
+    identity = version_identity(root, root, "HEAD", binary)
+    assert identity["source_layout"] == "src"
+    assert identity["source_file_count"] == 3
+    (root / "src/schedx/main.py").write_text("modified = True\n")
+    with pytest.raises(ValueError, match="sources do not match"):
+        version_identity(root, root, "HEAD", binary)
+
+
+def test_stale_flat_sources_cannot_hide_behind_src_layout(revision):
+    root, _ = revision
+    move_sources(root)
+    (root / "schedx").mkdir()
+    (root / "schedx/main.py").write_text("stale = True\n")
+    with pytest.raises(ValueError, match="ambiguous production sources"):
+        source_digest(root)
+
+
+def test_git_identity_rejects_mixed_layout_commit(revision):
+    root, binary = revision
+    (root / "src/schedx").mkdir(parents=True)
+    (root / "src/schedx/main.py").write_text("duplicate = True\n")
+    subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
+    subprocess.run(["git", "-C", str(root), "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+                    "commit", "--quiet", "-m", "ambiguous"], check=True)
+    with pytest.raises(ValueError, match="ambiguous Git production sources"):
+        version_identity(root, root, "HEAD", binary)

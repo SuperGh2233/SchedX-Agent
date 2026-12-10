@@ -14,7 +14,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from schedx.benchmark.common import describe
-from schedx.benchmark.versioning import source_digest, version_identity
+from schedx.benchmark.versioning import source_digest, source_root, version_identity
 from schedx.state import atomic_json
 
 
@@ -26,7 +26,7 @@ CASES = {
 
 
 def require_structured_interface(source: Path) -> None:
-    tree = ast.parse((source / "schedx/benchmark/runner.py").read_text())
+    tree = ast.parse((source_root(source) / "schedx/benchmark/runner.py").read_text())
     supported = next((ast.literal_eval(node.value) for node in ast.walk(tree)
                       if isinstance(node, ast.Assign)
                       and any(isinstance(target, ast.Name) and target.id == "SUPPORTED"
@@ -78,7 +78,7 @@ def main() -> None:
     parser.add_argument("--repeats", type=int, default=5)
     parser.add_argument("--duration", type=int, default=5)
     parser.add_argument("--redis-port", type=int, default=6380)
-    parser.add_argument("--repository", type=Path, default=Path(__file__).resolve().parents[1])
+    parser.add_argument("--repository", type=Path, default=Path(__file__).resolve().parents[2])
     parser.add_argument("--baseline-ref", required=True)
     parser.add_argument("--candidate-ref", required=True)
     parser.add_argument("--baseline-build-manifest", type=Path, required=True)
@@ -120,7 +120,7 @@ def main() -> None:
                     destination = output / case / f"repeat-{repeat}" / version
                     destination.mkdir(parents=True)
                     command = [sys.executable, "-m", "schedx", "benchmark", case, "--duration", str(args.duration), "--repeats", "1", "--warmup", "1", "--redis-port", str(args.redis_port), "--output", str(destination)]
-                    completed = subprocess.run(command, cwd=source, env=env, capture_output=True, text=True, timeout=300)
+                    completed = subprocess.run(command, cwd=source_root(source), env=env, capture_output=True, text=True, timeout=300)
                     (destination / "stdout.json").write_text(completed.stdout)
                     (destination / "stderr.log").write_text(completed.stderr)
                     if completed.returncode:

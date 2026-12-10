@@ -142,7 +142,7 @@ def test_legacy_comparison_does_not_report_failed_stop_as_success():
 
 
 def test_common_adapter_retains_exclusive_lease_until_stop_is_confirmed(tmp_path):
-    path = Path(__file__).resolve().parents[1] / "scripts/run_final_round_comparison.py"
+    path = Path(__file__).resolve().parents[1] / "src/scripts/run_final_round_comparison.py"
     spec = importlib.util.spec_from_file_location("final_stop_adapter", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

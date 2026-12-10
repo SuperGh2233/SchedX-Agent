@@ -3,7 +3,7 @@
 #
 # Run this AFTER schedx optimize to check that cgroup values are set correctly.
 #
-# Usage: sudo bash scripts/verify_cgroup.sh
+# Usage: sudo bash src/scripts/verify_cgroup.sh
 
 set -euo pipefail
 

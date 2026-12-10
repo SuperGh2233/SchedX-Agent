@@ -364,7 +364,7 @@ def generate_report(results: Path, run_dir: Path, output: Path) -> dict[str, Any
     completed = subprocess.run(
         [
             sys.executable,
-            "scripts/generate_competition_report.py",
+            str(Path(__file__).resolve().with_name("generate_competition_report.py")),
             "--results",
             str(results),
             "--demo-run",

@@ -8,11 +8,16 @@ version = "0.4.0"
 description = "Adaptive Linux resource-control Agent with cgroup v2 and sched_ext."
 readme = "README.md"
 requires-python = ">=3.10"
-authors = [{ name = "SchedX Lab" }]
+authors = [{ name = "项目团队" }]
 dependencies = []
 
 [project.scripts]
 schedx = "schedx.main:main"
 
 [tool.setuptools.packages.find]
+where = ["src"]
 include = ["schedx*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

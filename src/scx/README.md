@@ -42,7 +42,7 @@ The stock openEuler 24.03 LTS SP4 binary kernel does not enable
 config-only rebuild documented at:
 
 ```text
-kernel/openEuler-24.03-LTS-SP4/README.md
+src/kernel/openEuler-24.03-LTS-SP4/README.md
 ```
 
 The validated kernel is
@@ -102,16 +102,16 @@ schedx scx-daemon status
 ## Verification
 
 ```bash
-sudo python3 scripts/verify_scx_weight.py
-sudo python3 scripts/verify_scx_cgroup_inheritance.py
-sudo python3 scripts/verify_adaptive_fairness.py
+sudo python3 src/scripts/verify_scx_weight.py
+sudo python3 src/scripts/verify_scx_cgroup_inheritance.py
+sudo python3 src/scripts/verify_adaptive_fairness.py
 ```
 
 The formal comparison additionally rejects a performance claim when
 background CPU retention is below 25%:
 
 ```bash
-sudo python3 scripts/run_native_scx_experiment.py
+sudo python3 src/scripts/run_native_scx_experiment.py
 ```
 
 On systems without sched_ext, SchedX skips this backend and continues in

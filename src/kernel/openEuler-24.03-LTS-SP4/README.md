@@ -16,11 +16,11 @@ Validated source RPM:
 Install the standard openEuler kernel build dependencies, then run:
 
 ```bash
-kernel/openEuler-24.03-LTS-SP4/build_sched_ext_kernel.sh \
+src/kernel/openEuler-24.03-LTS-SP4/build_sched_ext_kernel.sh \
   /path/to/kernel-6.6.0-159.4.3.154.oe2403sp4.src.rpm prepare
 
 SCHEDX_KERNEL_JOBS=4 \
-kernel/openEuler-24.03-LTS-SP4/build_sched_ext_kernel.sh \
+src/kernel/openEuler-24.03-LTS-SP4/build_sched_ext_kernel.sh \
   /path/to/kernel-6.6.0-159.4.3.154.oe2403sp4.src.rpm build
 ```
 
@@ -35,17 +35,17 @@ VM against the source RPM checksum above.
 Both boot-selection scripts default to a dry run:
 
 ```bash
-kernel/openEuler-24.03-LTS-SP4/install_sched_ext_kernel.sh /path/to/kernel.rpm
-sudo kernel/openEuler-24.03-LTS-SP4/install_sched_ext_kernel.sh /path/to/kernel.rpm --apply
+src/kernel/openEuler-24.03-LTS-SP4/install_sched_ext_kernel.sh /path/to/kernel.rpm
+sudo src/kernel/openEuler-24.03-LTS-SP4/install_sched_ext_kernel.sh /path/to/kernel.rpm --apply
 
-kernel/openEuler-24.03-LTS-SP4/select_stock_kernel.sh
-sudo kernel/openEuler-24.03-LTS-SP4/select_stock_kernel.sh --apply
+src/kernel/openEuler-24.03-LTS-SP4/select_stock_kernel.sh
+sudo src/kernel/openEuler-24.03-LTS-SP4/select_stock_kernel.sh --apply
 ```
 
 After rebooting into the custom kernel, verify it with:
 
 ```bash
-kernel/openEuler-24.03-LTS-SP4/verify_sched_ext_kernel.sh
+src/kernel/openEuler-24.03-LTS-SP4/verify_sched_ext_kernel.sh
 ```
 
 The stock kernel is deliberately retained. SchedX automatically uses the

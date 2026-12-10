@@ -6,6 +6,7 @@ from pathlib import Path
 def load_report_module():
     path = (
         Path(__file__).resolve().parents[1]
+        / "src"
         / "scripts"
         / "generate_competition_report.py"
     )

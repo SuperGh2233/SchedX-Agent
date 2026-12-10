@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
 [[ -f .venv/bin/activate ]] && source .venv/bin/activate
 
 DURATION="${SCHEDX_DURATION:-10}"

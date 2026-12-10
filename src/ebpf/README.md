@@ -19,8 +19,8 @@ a second and less reliable resource controller.
 
 ```bash
 dnf install -y clang llvm make bpftool libbpf-devel elfutils-libelf-devel
-make -C ebpf check
-make -C ebpf all
+make -C src/ebpf check
+make -C src/ebpf all
 ```
 
 The Makefile generates `build/vmlinux.h` from the running kernel's BTF at
